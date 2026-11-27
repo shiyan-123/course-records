@@ -1,0 +1,54 @@
+name: Package Course Records
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller and Excel dependency
+        run: python -m pip install --upgrade pip pyinstaller openpyxl
+
+      - name: Build Windows exe
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name "CourseRecords" --distpath "dist/windows" --workpath "build/windows" --specpath "build" "teacher_attendance.py"
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CourseRecords-Windows
+          path: dist/windows/
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: python3 -m pip install --upgrade pip pyinstaller
+
+      - name: Build macOS app
+        run: python3 -m PyInstaller --noconfirm --clean --onefile --windowed --name "CourseRecords" --distpath "dist/macos" --workpath "build/macos" --specpath "build" "teacher_attendance.py"
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CourseRecords-macOS
+          path: dist/macos/
+#（注：内容由AI生成）
